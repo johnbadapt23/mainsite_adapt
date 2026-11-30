@@ -6350,6 +6350,55 @@ section.form-popup-slider-module {
     }
 }
 
+// form-popup-slider-module's HubSpot popup ([id^="slideFormPopup"],
+// e.g. the "Nexon" logo popup on /custom-partnered-research/): lays
+// its ~16 plain-text/phone fields out in a 2-column grid instead of a
+// single long column, and adds a card treatment (max-width, centering)
+// so the modal doesn't stretch edge-to-edge. Scoped to the
+// [id^="slideFormPopup"] attribute (unique to this module's markup,
+// see templates/customer-events-components/_form-popup-slider.php)
+// rather than .preview-cta-form/.mfp-wrap.form-container-preview,
+// which are shared by every other popup on the site -- this must not
+// change how those look.
+[id^="slideFormPopup"] {
+    max-width: 700px;
+    margin: 0 auto;
+
+    .hs-form-field {
+        float: left;
+        width: calc(50% - 15px);
+        margin-right: 30px;
+        margin-bottom: 28px;
+        box-sizing: border-box;
+
+        &:nth-child(2n) {
+            margin-right: 0;
+        }
+
+        @media (max-width:600px) {
+            float: none;
+            width: 100%;
+            margin-right: 0;
+
+            &:nth-child(2n) {
+                margin-right: 0;
+            }
+        }
+    }
+
+    .hs_submit {
+        clear: both;
+        float: left;
+        width: 100%;
+        margin-top: 10px;
+
+        .actions {
+            float: none;
+            text-align: center;
+        }
+    }
+}
+
 // home popup form
 
 .mfp-wrap.home-animation-popup {
