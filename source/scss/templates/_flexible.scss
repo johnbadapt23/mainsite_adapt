@@ -9231,6 +9231,31 @@ section.parallax-image-module.parallax-image-module .parallax-image-container.pa
         float: none;
     }
 
+// fix-float-none-display.js's companion pass adds display:block to the
+// plain `img` selector above (since img has no explicit display set in
+// the live CSS) to compensate for the float:none override -- but that
+// generic `img` selector also matches the .desktop-hide/.mobile-hide
+// toggle images nested in this same module, and its doubled-class
+// specificity (0,4,2) beats their un-doubled display:none/:block
+// toggle rules (0,3,1) in _flexible.scss's original definition, so the
+// "mobile-only" image was forced to display:block on desktop too.
+// Re-asserting the toggle at matching (doubled-class) specificity here
+// restores it for both images, on both sides of the breakpoint.
+
+section.parallax-image-module.parallax-image-module .parallax-image-container.parallax-image-container .desktop-hide.desktop-hide {
+        display: none;
+    }
+
+@media (max-width:1023px) {
+    section.parallax-image-module.parallax-image-module .parallax-image-container.parallax-image-container .desktop-hide.desktop-hide {
+        display: block;
+    }
+
+    section.parallax-image-module.parallax-image-module .parallax-image-container.parallax-image-container .mobile-hide.mobile-hide {
+        display: none;
+    }
+}
+
 section.list-card-module.list-card-module .container.container .top-container.top-container {
         float: none;
 
