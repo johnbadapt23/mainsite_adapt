@@ -4841,6 +4841,31 @@ section.product-section.product-section .product-information-container.product-i
                 }
         }
 
+// BUGFIX 2026-11-30: the float:none override above strips float from
+// every HubSpot form label sitewide. The compiled CSS merges this
+// selector into a shared "float:none;display:block" declaration group
+// (fix-float-none-display.js's companion pass backfilling display for
+// elements that lose float), but these labels are the compact/overlay
+// style defined above (position:relative;top:14px;left:7px;
+// width:auto!important), meant to shrink to their text content and sit
+// on the input's own border -- not stretch full-width. `display:block`
+// made width:auto!important resolve to the full field width instead of
+// shrinking, so every label rendered as an oversized, right-aligned
+// caption floating above its field (reported live via the
+// form-popup-slider "Nexon" popup on /custom-partnered-research/, but
+// this is sitewide since neither selector above is scoped to that
+// module). inline-block preserves the same shrink-to-content sizing
+// float used to provide, without re-introducing float. Tripled classes
+// to beat the (0,2,1) specificity of the generated float:none/
+// display:block group above.
+
+.hbspt-form.hbspt-form.hbspt-form,
+.hs-form.hs-form.hs-form {
+                label {
+                        display: inline-block;
+                }
+        }
+
 // line 3837
 
 .hbspt-form.hbspt-form,
