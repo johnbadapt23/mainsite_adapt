@@ -6360,35 +6360,41 @@ section.form-popup-slider-module {
 // rather than .preview-cta-form/.mfp-wrap.form-container-preview,
 // which are shared by every other popup on the site -- this must not
 // change how those look.
+//
+// CSS Grid, not floats: an earlier version of this fix floated each
+// .hs-form-field at 50% width, which breaks the moment two fields in
+// the same row have different label-wrap heights (several labels here
+// run to two lines) -- the next row starts under whichever column
+// happened to be shorter, leaving large uneven gaps and staggered rows
+// (reported live, screenshot on /custom-partnered-research/). Grid
+// lays out real rows: every field in a row shares that row's height
+// regardless of label length, so there's no gap/stagger to produce.
 [id^="slideFormPopup"] {
     max-width: 700px;
     margin: 0 auto;
 
-    .hs-form-field {
-        float: left;
-        width: calc(50% - 15px);
-        margin-right: 30px;
-        margin-bottom: 28px;
-        box-sizing: border-box;
-
-        &:nth-child(2n) {
-            margin-right: 0;
-        }
+    form.hs-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 30px;
+        row-gap: 28px;
+        float: none;
+        width: 100%;
 
         @media (max-width:600px) {
-            float: none;
-            width: 100%;
-            margin-right: 0;
-
-            &:nth-child(2n) {
-                margin-right: 0;
-            }
+            grid-template-columns: 1fr;
         }
     }
 
+    .hs-form-field {
+        float: none;
+        width: 100%;
+        margin: 0;
+    }
+
     .hs_submit {
-        clear: both;
-        float: left;
+        grid-column: 1 / -1;
+        float: none;
         width: 100%;
         margin-top: 10px;
 
