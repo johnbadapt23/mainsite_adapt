@@ -6432,6 +6432,24 @@ section.form-popup-slider-module {
         }
     }
 
+    // The two "Do you have..." fields' labels are long enough to wrap to
+    // 2 lines at this grid's ~325px column width. Reported live
+    // (screenshot) that it should be one line, not wrapped/centered.
+    // Give these two their own full-width row instead so the label has
+    // room to sit on one line.
+    .hs_do_you_have_a_named_strategic_account_list_for_the_local_region_,
+    .hs_do_you_have_a_head_office_located_in_australia_ {
+        grid-column: 1 / -1;
+    }
+
+    // The theme's responsive/narrow-field label styling right-aligns
+    // (and visually, with wrapped text, reads as centered) long labels.
+    // Reported live that labels should stay left-aligned regardless of
+    // how many lines they take.
+    label {
+        text-align: left !important;
+    }
+
     .hs_submit {
         grid-column: 1 / -1;
         float: none;
