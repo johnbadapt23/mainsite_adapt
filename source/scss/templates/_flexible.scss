@@ -6373,8 +6373,28 @@ section.form-popup-slider-module {
     max-width: 700px;
     margin: 0 auto;
 
+    // BUGFIX 2026-11-30: display: grid above was being deployed correctly
+    // (confirmed live by diffing the deployed main-nofooter.min.css against
+    // this source) but silently collapsing back to a single column, because
+    // a separate, giant auto-generated "audit-fix" rule (the same
+    // fix-float-none-display.js companion pass responsible for the
+    // .hbspt-form label bug above and the parallax .desktop-hide bug further
+    // up this file) also targets this popup's ancestor chain --
+    // .mfp-wrap.form-container-preview .mfp-content .preview-cta-form
+    // .form-container ... form -- via a huge combined selector list built
+    // from doubled classes (.mfp-wrap.mfp-wrap .mfp-content.mfp-content
+    // .preview-cta-form.preview-cta-form .form-container.form-container
+    // form), landing at (0,12,0) specificity. That's roughly 6x our scoped
+    // [id^="slideFormPopup"] rule's (0,2,1), so it always won regardless of
+    // source order: grid-template-columns stuck (nothing else sets it) but
+    // display reverted to block every time, which is why the popup kept
+    // rendering single-column even after the grid fix had genuinely shipped.
+    // !important here (rather than another specificity escalation) because
+    // matching/beating a 12-doubled-class selector legitimately would mean
+    // repeating .hs-form six-plus times, which is more fragile than just
+    // being explicit that this property is intentionally pinned.
     form.hs-form {
-        display: grid;
+        display: grid !important;
         grid-template-columns: 1fr 1fr;
         column-gap: 30px;
         row-gap: 28px;
