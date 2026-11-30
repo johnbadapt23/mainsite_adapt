@@ -6450,6 +6450,22 @@ section.form-popup-slider-module {
         text-align: left !important;
     }
 
+    // BUGFIX 2026-11-30 (part 5): HubSpot's injected form CSS caps every
+    // .hs-input at `width:90%; max-width:500px`. On the two fields above,
+    // now a full 680px-wide row, that cap left the actual <input> only
+    // 500px wide, centered (form/field text-align is center, inherited
+    // from elsewhere in the theme) inside its now much wider wrapper --
+    // reported live as the input floating detached from its label/left
+    // edge. width:100% alone doesn't override it (max-width still clamps
+    // the rendered box), so both need overriding together.
+    input,
+    select,
+    textarea {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
     .hs_submit {
         grid-column: 1 / -1;
         float: none;
