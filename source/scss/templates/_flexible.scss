@@ -6418,9 +6418,26 @@ section.form-popup-slider-module {
         width: 100%;
         margin-top: 10px;
 
+        // BUGFIX 2026-11-30 (part 3): the submit arrow (.actions:after,
+        // defined in _styles.scss) is vertically positioned with a
+        // hardcoded `top: 36px`, tuned against this button's original
+        // single-column geometry (.actions has padding-top:17px +
+        // padding-bottom:18px around an 87px-tall button, and 36px was
+        // apparently chosen to look right against that specific padding).
+        // Nothing about our grid layout changes that padding/button height,
+        // but reported live (screenshot of this exact popup) the arrow
+        // sits well above the button's vertical center. Rather than
+        // reverse-engineer a new magic-number offset for this one popup,
+        // center the arrow precisely off its own height so it's correct
+        // regardless of the fixed top value's original tuning.
         .actions {
             float: none;
             text-align: center;
+
+            &:after {
+                top: 50%;
+                transform: translateY(-50%);
+            }
         }
     }
 }
