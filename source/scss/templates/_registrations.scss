@@ -1735,6 +1735,26 @@ section.webinar-article {
     display: flex !important;
 }
 
+// Same fix as directly above, for the single-speaker variant --
+// single-registration.php uses a different trigger class,
+// speaker-popup-single instead of speaker-popup, when there's exactly
+// one speaker. That class never got this same full-width/flex
+// treatment, so a lone speaker was left in the original float-based
+// 50%-column layout the multi-speaker fix above was written to
+// replace: the .description text column (name/role) collapsed to a
+// sliver of its normal width, wrapping almost every word onto its own
+// line. Live-confirmed fix (display:flex + width:100% on the trigger
+// link itself, plus forcing its .flex-container descendant) mirrors
+// the multi-speaker override one-for-one.
+.webinar-article a.speaker-popup-single {
+    display: flex;
+    width: 100%;
+
+    .flex-container {
+        display: flex !important;
+    }
+}
+
 section.topicBanner.webinarBanner {
     .container {
         .column {
