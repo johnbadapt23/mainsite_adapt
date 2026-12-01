@@ -3305,6 +3305,18 @@ section.filter-listing.search-listing {
     }
 }
 
+// BUGFIX 2026-12-01: /search-results items (.search-results .item.full-
+// width, markup in templates/template-search-results.php) were not
+// laying out as the intended flex row of image-column + text-column --
+// confirmed live and root-caused by the user directly via inspect
+// element. The .item rule above only sets float:left/width:100% (never
+// an explicit display), so nothing here blockifies/flexes it the way
+// the rest of the item-column children expect; forcing display:flex
+// here is the confirmed fix.
+.search-results .item.full-width {
+    display: flex !important;
+}
+
 .market-trend-reports-container-three-post,
 .article-container-three-post {
     float: left;
