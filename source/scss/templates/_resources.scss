@@ -399,9 +399,17 @@ section.thank-you-banner:not(.resources-banner) {
                 padding-right: 80px;
                 color: #000;
 
+                // FOLLOW-UP 2026-12-02: padding-top: 40px here is a faithful
+                // port of the "Adapt 2022" reference theme's own mobile rule
+                // for this exact selector (confirmed by fetching its compiled
+                // CSS directly), restoring breathing room between the image
+                // above and this text block once they're stacked -- the
+                // initial flex/grid pass stacked them correctly but dropped
+                // this gap.
                 @include responsive(767) {
                     width: 100%;
                     padding-right: 0px;
+                    padding-top: 40px;
                 }
 
                 // .text-inner is a <span> in the markup, so it needs an
@@ -1376,6 +1384,20 @@ section.information-blocks {
     // via before/after screenshots.
     .container {
         .column-container {
+            // FOLLOW-UP 2026-12-02: .column-container's display: flex (the
+            // sitewide utility mentioned above) never had a mobile override
+            // anywhere -- not in this file, and not in the "Adapt 2022"
+            // reference theme's own compiled CSS either (confirmed by
+            // fetching and inspecting it directly), so the 3 columns were
+            // never actually designed to stack on narrow screens; with
+            // flex-wrap: nowrap (the default) they just get flex-shrunk down
+            // to fit one cramped row instead. Adding a stacking override
+            // here, scoped to this component, since 3 columns of body copy
+            // squeezed into a mobile-width row is unreadable.
+            @include responsive(767) {
+                flex-direction: column;
+            }
+
             .column.information-column {
                 padding: 60px 60px 40px;
                 text-align: center;
