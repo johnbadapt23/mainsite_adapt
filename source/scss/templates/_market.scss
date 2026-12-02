@@ -163,6 +163,19 @@ section.market-form {
                         -webkit-box-shadow: 2px 5px 10px 0px rgba(71, 71, 71, 0.08);
                         -moz-box-shadow: 2px 5px 10px 0px rgba(71, 71, 71, 0.08);
                         box-shadow: 2px 5px 10px 0px rgba(71, 71, 71, 0.08);
+
+                        // BUGFIX 2026-12-02: .form-container's float: right (above)
+                        // is cancelled by a bulk float: none override further down
+                        // this file (section.market-form ... .form-column.form-column
+                        // .form-container.form-container { float: none; }), so without
+                        // this it sits left-aligned in the 50%-wide .form-column
+                        // instead of hugging the right edge next to the text column.
+                        // margin-left: auto on the "desktop" variant (the markup's
+                        // real class, .form-container.desktop) restores the
+                        // right-alignment a non-floated, max-width block needs.
+                        &.desktop {
+                            margin-left: auto;
+                        }
                     }
                 }
             }
