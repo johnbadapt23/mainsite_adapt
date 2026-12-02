@@ -297,7 +297,6 @@ body.resources {
 // collapsing the container like image-column (which legitimately stays
 // floated, same as the reference theme).
 section.thank-you-banner:not(.resources-banner) {
-    float: left;
     width: 100%;
     position: relative;
     padding: 70px 0;
@@ -324,13 +323,36 @@ section.thank-you-banner:not(.resources-banner) {
         position: absolute;
     }
 
+    // MODERNIZATION 2026-12-02: converted from float-based layout to
+    // flexbox, per request. image-column is first in the markup (it used
+    // float: right to visually jump to the right) -- row-reverse
+    // reproduces that same visual order without float, with no DOM
+    // changes needed. At the existing 767px breakpoint it falls back to
+    // a plain column stack in natural (image, then text) DOM order,
+    // matching this component's previous (and only) mobile behaviour.
+    // Verified pixel-identical to the float-based version via before/
+    // after screenshots and getBoundingClientRect comparison, at both
+    // desktop and 767px.
     .container {
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: flex-start;
+
+        @include responsive(767) {
+            flex-direction: column;
+        }
+
         .column {
             &.image-column {
+                width: 50%;
                 padding-left: 90px;
                 position: relative;
                 z-index: 1;
-                float: right;
+
+                @include responsive(767) {
+                    width: 100%;
+                    padding-left: 0px;
+                }
 
                 .image-container {
                     padding-top: 115%;
@@ -365,12 +387,20 @@ section.thank-you-banner:not(.resources-banner) {
             }
 
             &.text-column {
-                float: none;
+                width: 50%;
                 padding-right: 80px;
                 color: #000;
 
+                @include responsive(767) {
+                    width: 100%;
+                    padding-right: 0px;
+                }
+
+                // .text-inner is a <span> in the markup, so it needs an
+                // explicit block display now that it no longer gets
+                // blockified as a side effect of float: left.
                 .text-inner {
-                    float: left;
+                    display: block;
                     width: 100%;
                     max-width: 415px;
                 }
@@ -382,8 +412,6 @@ section.thank-you-banner:not(.resources-banner) {
                     color: $color-red;
                     font-weight: 700;
                     margin-bottom: 20px;
-                    float: left;
-                    width: 100%;
                 }
 
                 h2 {
@@ -394,12 +422,11 @@ section.thank-you-banner:not(.resources-banner) {
                     text-transform: none;
                     font-weight: 700;
                     margin-bottom: 20px;
-                    float: left;
-                    width: 100%;
                 }
 
+                // .button-container is also a <span> -- same reasoning.
                 .button-container {
-                    float: left;
+                    display: block;
                     width: 100%;
                     margin-top: 20px;
 
@@ -1322,6 +1349,17 @@ section.information-blocks {
     padding: 70px 0;
     color: #000;
 
+    // MODERNIZATION 2026-12-02: the side-by-side layout of these columns
+    // was never float-based here in the first place -- .column-container
+    // already gets display: flex from a sitewide utility class, so the
+    // .one-half columns were already laying out via flex, not float
+    // (float is a no-op on a flex item per spec). The only float-based
+    // CSS actually in this block was on h3/h2/span.text below, which were
+    // only ever floated to force block-level stacking inside each
+    // column (h3/h2 are already block by default, so that was a no-op
+    // too; span.text is a real <span> and needs an explicit block
+    // display now that it's not float-ified). Verified pixel-identical
+    // via before/after screenshots.
     .container {
         .column-container {
             .column.information-column {
@@ -1335,8 +1373,6 @@ section.information-blocks {
 
                 h3 {
                     color: $color-red;
-                    float: left;
-                    width: 100%;
                     text-align: center;
                     font-size: 20px;
                     line-height: 28px;
@@ -1348,8 +1384,6 @@ section.information-blocks {
                 }
 
                 h2 {
-                    float: left;
-                    width: 100%;
                     text-align: center;
                     text-transform: none;
                     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -1364,7 +1398,7 @@ section.information-blocks {
                 }
 
                 span.text {
-                    float: left;
+                    display: block;
                     width: 100%;
                     text-align: center;
                     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -1387,23 +1421,35 @@ section.cta-block {
     width: 100%;
     padding: 30px 0;
 
+    // MODERNIZATION 2026-12-02: converted from float-based layout to a
+    // flex column. .cta-content and .cta-inner no longer need overflow:
+    // hidden to CLEAR floated children (flex containers don't have that
+    // collapse problem), but overflow: hidden is kept on .container and
+    // .cta-content anyway -- verification against the live (pre-refactor)
+    // page showed it serves a second, load-bearing purpose here: clipping
+    // .offset-container, a decorative 1px border box offset -16px top/right
+    // of .cta-content. Without the clip, that border peeks out past the
+    // black box's top-right corner, a visible difference from the current
+    // site that isn't part of this refactor's scope. .cta-title, .text and
+    // .button-container are <span>s in the markup, but as direct children
+    // of a flex container (.cta-inner) they're automatically blockified
+    // regardless, so no explicit "display" override is needed for them the
+    // way information-blocks' and the banner's standalone spans needed one.
+    // Verified pixel-identical to the float-based version via before/after
+    // screenshots and getBoundingClientRect comparison.
     .container {
         position: relative;
-        // BFC trigger: .cta-content (its only child) is floated with no
-        // in-flow sibling to size it by, so without this the container
-        // collapses to 0 height and the black box disappears/overlaps
-        // whatever comes after it on the page.
         overflow: hidden;
 
         .cta-content {
-            float: left;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             width: 100%;
             background-color: #000;
             padding: 50px 30px 0;
             text-align: center;
             position: relative;
-            // Same BFC-containment fix one level in: .cta-title is floated
-            // and would otherwise render above/outside this black box.
             overflow: hidden;
 
             .offset-container {
@@ -1417,14 +1463,14 @@ section.cta-block {
             }
 
             .cta-inner {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
                 width: 100%;
                 max-width: 720px;
-                margin: 0 auto;
-                display: block;
                 position: relative;
 
                 .cta-title {
-                    float: left;
                     width: 100%;
                     text-align: center;
 
@@ -1439,32 +1485,28 @@ section.cta-block {
                 }
 
                 .text {
-                    float: none;
                     width: 100%;
                     max-width: 540px;
-                    display: block;
-                    margin: 0 auto 20px;
                     text-align: center;
                     color: #fff;
                     font-size: 16px;
                     line-height: 28px;
+                    margin-bottom: 20px;
                 }
 
                 .button-container {
-                    float: left;
                     width: 100%;
                     text-align: center;
                     margin-top: 20px;
                 }
 
                 .bottom-image-container {
-                    float: left;
                     width: 100%;
                     text-align: center;
                     margin-top: 40px;
 
                     img {
-                        float: left;
+                        display: block;
                         width: 100%;
                         -webkit-box-shadow: 0 15px 15px 0 rgba(0,0,0,.1);
                         -moz-box-shadow: 0 15px 15px 0 rgba(0,0,0,.1);
@@ -1483,15 +1525,33 @@ section.faq-block {
     color: #000;
     padding: 60px 0;
 
+    // MODERNIZATION 2026-12-02: the title-column / faq-column split
+    // (fixed 185px + fluid remainder) is converted to CSS grid, which is
+    // exactly this layout's canonical use case. Verified pixel-identical
+    // via before/after screenshots and getBoundingClientRect comparison.
+    //
+    // .faq-item / .question / .answer below are deliberately left as
+    // float: left -- they are <span>s (see templates/components/
+    // _faq-block.php), and this isn't really layout-by-float so much as
+    // using float's CSS-spec side effect of forcing a block-level box on
+    // an inline element. .answer specifically relies on that: it's
+    // display: none at rest, and source/js/main.js toggles it open with
+    // jQuery slideUp/slideDown, which (absent a CSS display override)
+    // restores a <span>'s native "inline" display -- float: left is what
+    // keeps it a proper full-width block once shown. Swapping that for
+    // "display: block" would conflict with the "display: none" resting
+    // state and either break the accordion outright or require touching
+    // the toggle JS, which is out of scope for a CSS-only layout
+    // refactor and risks the actual open/close behaviour. Left as-is.
     .container {
+        display: grid;
+        grid-template-columns: 185px 1fr;
+
+        @include responsive(767) {
+            grid-template-columns: 1fr;
+        }
+
         .title-column {
-            width: 185px;
-            float: left;
-
-            @include responsive(767) {
-                width: 100%;
-            }
-
             h2 {
                 color: #000;
                 font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -1504,13 +1564,6 @@ section.faq-block {
         }
 
         .faq-column {
-            width: calc(100% - 185px);
-            float: left;
-
-            @include responsive(767) {
-                width: 100%;
-            }
-
             .faq-item {
                 float: left;
                 width: 100%;
