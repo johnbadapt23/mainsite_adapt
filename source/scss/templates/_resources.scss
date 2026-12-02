@@ -1399,6 +1399,15 @@ section.information-blocks {
             }
 
             .column.information-column {
+                // FOLLOW-UP 2026-12-02: this element also carries the
+                // sitewide .one-half utility class in the markup (same as
+                // the banner's image-column/text-column), which still sets
+                // float: left here. Visually inert since the parent
+                // .column-container is flex (float is a no-op on a flex
+                // item), but explicit float: none makes that stop relying
+                // on the parent's display to neutralize it, consistent with
+                // the banner fix above.
+                float: none;
                 padding: 60px 60px 40px;
                 text-align: center;
 
