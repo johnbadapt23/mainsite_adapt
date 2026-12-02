@@ -344,6 +344,12 @@ section.thank-you-banner:not(.resources-banner) {
 
         .column {
             &.image-column {
+                // explicit float: none -- the markup also carries the
+                // sitewide .one-half utility class (width: 50%; float: left;),
+                // which is otherwise inert here since float is a no-op on a
+                // flex item, but this makes that explicit instead of relying
+                // on a side effect of the parent being flex.
+                float: none;
                 width: 50%;
                 padding-left: 90px;
                 position: relative;
@@ -387,6 +393,8 @@ section.thank-you-banner:not(.resources-banner) {
             }
 
             &.text-column {
+                // same reasoning as image-column above.
+                float: none;
                 width: 50%;
                 padding-right: 80px;
                 color: #000;
@@ -1344,7 +1352,13 @@ body.template-resources {
 // comparison against that theme's Customizer preview of this exact page,
 // the same way as the banner fix above.
 section.information-blocks {
-    float: left;
+    // MODERNIZATION 2026-12-02: this section-level float: left (carried over
+    // unmodified from the earlier bugfix pass that ported this component's
+    // CSS wholesale from the "Adapt 2022" theme) served no purpose here --
+    // this is a full-width block-level <section>, not a floated child
+    // needing to be cleared by anything, so it already stacked fine without
+    // it. Removed as part of the same float/flex/grid modernization as the
+    // component's own internals below. Verified pixel-identical.
     width: 100%;
     padding: 70px 0;
     color: #000;
@@ -1417,7 +1431,9 @@ section.information-blocks {
 }
 
 section.cta-block {
-    float: left;
+    // MODERNIZATION 2026-12-02: same as information-blocks above -- this
+    // section-level float: left was never needed (full-width block-level
+    // <section>, nothing to clear) and is removed here too.
     width: 100%;
     padding: 30px 0;
 
@@ -1519,7 +1535,8 @@ section.cta-block {
 }
 
 section.faq-block {
-    float: left;
+    // MODERNIZATION 2026-12-02: same as information-blocks/cta-block above --
+    // this section-level float: left was never needed and is removed here too.
     width: 100%;
     background-color: #fff;
     color: #000;
