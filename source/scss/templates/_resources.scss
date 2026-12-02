@@ -270,144 +270,144 @@ body.resources {
 // BUGFIX 2026-12-02: section.thank-you-banner WITHOUT the .resources-banner
 // modifier -- rendered by templates/components/_thank-you-banner-block.php,
 // used by template-thankyou.php's banner_block layout (e.g. the roundtable
-// "thank you for registering" pages, confirmed live on
+// "thank you for registering" pages, confirmed broken live on
 // adapt.com.au/thank-you-for-registering-to-the-roundtable/) -- never had
-// any layout CSS of its own. Only the .resources-banner variant above (for
-// the differently-marked-up _resources-banner-block.php) was ever styled.
-// Both columns here only ever picked up the sitewide ".one-half" utility
-// (width:50%; float:left), and with nothing clearing those floats inside
-// .container, the container collapsed to 0 height -- the floated image/
-// text columns then rendered overlapping the next section instead of
-// taking up their own space. Using flex here (like .resources-banner
-// already does) sidesteps the float-collapse entirely; the rest sizes
-// and positions this component's own markup (corner overlay images,
-// .bg-container image wrapper, .v-wrap/.v-box/.text-inner/h3.subtitle/
-// h2.title), none of which .resources-banner's rules target.
+// any layout CSS of its own in this theme. Only the .resources-banner
+// variant above (for the differently-marked-up _resources-banner-block.php)
+// was ever styled here, so this variant only picked up the sitewide
+// ".one-half" utility (width:50%; float:left) on both columns, with
+// nothing clearing those floats inside .container -- the container
+// collapsed to 0 height and the floated columns rendered overlapping the
+// next section instead of side by side.
+//
+// This exact component (identical markup: overlay-image-top-left/bottom-
+// left/bottom-right, .image-container/.bg-container, .v-wrap/.v-box/
+// .text-inner/h3.subtitle/h2.title/.button-container) already renders
+// correctly in the site's other installed theme (wp-content/themes/adapt,
+// "Adapt 2022", reachable from wp-admin > Customize > Preview). Verified
+// live via that theme's own compiled CSS
+// (wp-content/themes/adapt/assets/css/main.min.css) rather than guessed --
+// every rule below is a faithful port of that theme's real, working
+// section.thank-you-banner rules (selectors/values unchanged; only the
+// nesting syntax differs since this file uses SCSS). text-column is left
+// float:none deliberately: that is what lets it sit in normal flow and
+// correctly size .container to the height of its own content (reached via
+// .v-wrap > .v-box (inline-block, so it establishes its own block
+// formatting context) > .text-inner), instead of also floating and
+// collapsing the container like image-column (which legitimately stays
+// floated, same as the reference theme).
 section.thank-you-banner:not(.resources-banner) {
     float: left;
     width: 100%;
-    padding: 100px 0;
-    background-color: #fff;
+    position: relative;
+    padding: 70px 0;
+    background-color: #fafafa;
+    color: #000;
 
-    @include responsive(1023) {
-        padding: 60px 0;
+    a.std-button {
+        font-weight: 500;
+        font-family: "Helvetica Neue Medium", Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 52px;
+        border-radius: 4px;
+        padding: 0 24px;
+    }
+
+    &:after {
+        content: '';
+        background-color: #000;
+        width: calc(50% - 375px);
+        height: 100%;
+        top: 0;
+        right: 0;
+        display: block;
+        position: absolute;
     }
 
     .container {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-
         .column {
             &.image-column {
+                padding-left: 90px;
                 position: relative;
-                padding-right: 40px;
+                z-index: 1;
+                float: right;
 
-                @include responsive(1023) {
-                    width: 100%;
-                    padding-right: 0;
-                    margin-bottom: 30px;
+                .image-container {
+                    padding-top: 115%;
+                    height: 100%;
+                    -webkit-box-shadow: 0 15px 40px 0 rgba(0,0,0,.26);
+                    -moz-box-shadow: 0 15px 40px 0 rgba(0,0,0,.26);
+                    box-shadow: 0 15px 40px 0 rgba(0,0,0,.26);
                 }
 
-                .overlay-image-top-left,
                 .overlay-image-bottom-left,
-                .overlay-image-bottom-right {
+                .overlay-image-bottom-right,
+                .overlay-image-top-left {
                     position: absolute;
-                    width: 50px;
-                    height: auto;
-                    z-index: 1;
+                    z-index: 2;
                 }
 
                 .overlay-image-top-left {
-                    top: -20px;
-                    left: -20px;
+                    top: -15px;
+                    width: 95px;
+                    left: 20px;
                 }
 
                 .overlay-image-bottom-left {
-                    bottom: -20px;
-                    left: -20px;
+                    bottom: 50px;
+                    left: 0;
                 }
 
                 .overlay-image-bottom-right {
-                    bottom: -20px;
-                    right: 10px;
-                }
-
-                .image-container {
-                    width: 100%;
-                    padding-top: 56.25%;
-                    position: relative;
-                    border-radius: 4px;
-                    overflow: hidden;
-                    box-shadow: 0px 8px 30px 0px rgba(0,0,0,0.14);
-
-                    .bg-container {
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        width: 100%;
-                        height: 100%;
-
-                        img {
-                            display: block;
-                            width: 100%;
-                            height: 100%;
-                            object-fit: cover;
-                            object-position: center;
-                        }
-                    }
+                    bottom: 120px;
+                    right: -30px;
                 }
             }
 
             &.text-column {
-                padding-left: 40px;
-
-                @include responsive(1023) {
-                    width: 100%;
-                    padding-left: 0;
-                }
-
-                .v-wrap {
-                    width: 100%;
-                }
+                float: none;
+                padding-right: 80px;
+                color: #000;
 
                 .text-inner {
-                    display: block;
+                    float: left;
                     width: 100%;
                     max-width: 415px;
+                }
 
-                    h3.subtitle {
-                        font-size: 16px;
-                        line-height: 22px;
-                        font-weight: bold;
-                        margin-bottom: 10px;
-                        text-transform: uppercase;
-                    }
+                h3 {
+                    font-size: 20px;
+                    line-height: 28px;
+                    font-family: $font-base;
+                    color: $color-red;
+                    font-weight: 700;
+                    margin-bottom: 20px;
+                    float: left;
+                    width: 100%;
+                }
 
-                    h2.title {
-                        font-size: 32px;
-                        line-height: 42px;
-                        font-weight: 300;
-                        color: #000;
-                        margin-bottom: 30px;
+                h2 {
+                    font-size: 32px;
+                    line-height: 42px;
+                    font-family: $font-base;
+                    color: #000;
+                    text-transform: none;
+                    font-weight: 700;
+                    margin-bottom: 20px;
+                    float: left;
+                    width: 100%;
+                }
 
-                        @include responsive(767) {
-                            font-size: 26px;
-                            line-height: 34px;
-                        }
-                    }
+                .button-container {
+                    float: left;
+                    width: 100%;
+                    margin-top: 20px;
 
-                    .button-container {
-                        display: block;
-                        width: 100%;
+                    .std-button.scroll-to-button {
+                        background-color: $color-red;
 
-                        .std-button {
-                            display: inline-block;
-                            margin-right: 20px;
-
-                            &:last-child {
-                                margin-right: 0;
-                            }
+                        &:hover {
+                            background-color: $color-red-hover;
                         }
                     }
                 }
