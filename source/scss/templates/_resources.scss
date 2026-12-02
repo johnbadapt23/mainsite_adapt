@@ -1286,3 +1286,277 @@ body.template-resources {
         }
     }
 }
+
+// BUGFIX 2026-12-02: section.information-blocks, section.cta-block and
+// section.faq-block (templates/components/_information-blocks.php,
+// _cta-block.php, _faq-block.php -- all three used by template-thank-you.php
+// / template-thankyou.php, and .faq-block additionally by
+// template-flexible.php) had NO CSS at all in this theme, same root cause as
+// the thank-you-banner bugfix above: these components exist in the page
+// builder and in the markup, but were never ported into adapt-optimize.
+//
+// On this page that showed up as: the "Share in Confidence" / "Access the
+// Post-Event Resources" / "Have Any Questions?" body copy rendering
+// invisible (white-on-white -- inherited from the sitewide, otherwise
+// harmless, global/_styles.scss "body { color: #fff; }" rule that every
+// other component overrides with its own explicit color and these never
+// did); the "Access exclusive research..." newsletter promo rendering with
+// no black background (so its white text was invisible too) and, once a
+// background was added, collapsing to near-zero height because its only
+// child (.cta-content) is floated with nothing clearing it -- same collapse
+// pattern as the banner fix, fixed the same way (a BFC trigger, here
+// overflow:hidden on .container, since there's no non-floated sibling to
+// size it the way text-column did for the banner); and the entire FAQ
+// accordion rendering off-screen/invisible for the same two reasons
+// combined (float collapse + white-on-white text).
+//
+// All rules below are a faithful port of the real, working CSS for these
+// three components from the site's other installed theme (wp-content/themes/
+// adapt, "Adapt 2022"), fetched from its compiled
+// assets/css/main.min.css and verified live via browser injection + screenshot
+// comparison against that theme's Customizer preview of this exact page,
+// the same way as the banner fix above.
+section.information-blocks {
+    float: left;
+    width: 100%;
+    padding: 70px 0;
+    color: #000;
+
+    .container {
+        .column-container {
+            .column.information-column {
+                padding: 60px 60px 40px;
+                text-align: center;
+
+                @include responsive(767) {
+                    padding: 30px 0 10px;
+                    text-align: left;
+                }
+
+                h3 {
+                    color: $color-red;
+                    float: left;
+                    width: 100%;
+                    text-align: center;
+                    font-size: 20px;
+                    line-height: 28px;
+                    margin-bottom: 20px;
+
+                    @include responsive(767) {
+                        text-align: left;
+                    }
+                }
+
+                h2 {
+                    float: left;
+                    width: 100%;
+                    text-align: center;
+                    text-transform: none;
+                    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                    font-weight: 700;
+                    font-size: 20px;
+                    line-height: 28px;
+                    margin-bottom: 20px;
+
+                    @include responsive(767) {
+                        text-align: left;
+                    }
+                }
+
+                span.text {
+                    float: left;
+                    width: 100%;
+                    text-align: center;
+                    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                    font-size: 16px;
+                    line-height: 24px;
+                    margin-bottom: 0;
+                    color: #000;
+
+                    @include responsive(767) {
+                        text-align: left;
+                    }
+                }
+            }
+        }
+    }
+}
+
+section.cta-block {
+    float: left;
+    width: 100%;
+    padding: 30px 0;
+
+    .container {
+        position: relative;
+        // BFC trigger: .cta-content (its only child) is floated with no
+        // in-flow sibling to size it by, so without this the container
+        // collapses to 0 height and the black box disappears/overlaps
+        // whatever comes after it on the page.
+        overflow: hidden;
+
+        .cta-content {
+            float: left;
+            width: 100%;
+            background-color: #000;
+            padding: 50px 30px 0;
+            text-align: center;
+            position: relative;
+            // Same BFC-containment fix one level in: .cta-title is floated
+            // and would otherwise render above/outside this black box.
+            overflow: hidden;
+
+            .offset-container {
+                position: absolute;
+                top: -16px;
+                right: -16px;
+                width: 100%;
+                height: 100%;
+                border: 1px solid #000;
+                z-index: 0;
+            }
+
+            .cta-inner {
+                width: 100%;
+                max-width: 720px;
+                margin: 0 auto;
+                display: block;
+                position: relative;
+
+                .cta-title {
+                    float: left;
+                    width: 100%;
+                    text-align: center;
+
+                    p {
+                        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                        font-size: 32px;
+                        line-height: 38px;
+                        font-weight: 700;
+                        color: #fff;
+                        margin-bottom: 30px;
+                    }
+                }
+
+                .text {
+                    float: none;
+                    width: 100%;
+                    max-width: 540px;
+                    display: block;
+                    margin: 0 auto 20px;
+                    text-align: center;
+                    color: #fff;
+                    font-size: 16px;
+                    line-height: 28px;
+                }
+
+                .button-container {
+                    float: left;
+                    width: 100%;
+                    text-align: center;
+                    margin-top: 20px;
+                }
+
+                .bottom-image-container {
+                    float: left;
+                    width: 100%;
+                    text-align: center;
+                    margin-top: 40px;
+
+                    img {
+                        float: left;
+                        width: 100%;
+                        -webkit-box-shadow: 0 15px 15px 0 rgba(0,0,0,.1);
+                        -moz-box-shadow: 0 15px 15px 0 rgba(0,0,0,.1);
+                        box-shadow: 0 15px 15px 0 rgba(0,0,0,.1);
+                    }
+                }
+            }
+        }
+    }
+}
+
+section.faq-block {
+    float: left;
+    width: 100%;
+    background-color: #fff;
+    color: #000;
+    padding: 60px 0;
+
+    .container {
+        .title-column {
+            width: 185px;
+            float: left;
+
+            @include responsive(767) {
+                width: 100%;
+            }
+
+            h2 {
+                color: #000;
+                font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                font-weight: 700;
+                font-size: 20px;
+                line-height: 28px;
+                text-transform: none;
+                margin-bottom: 40px;
+            }
+        }
+
+        .faq-column {
+            width: calc(100% - 185px);
+            float: left;
+
+            @include responsive(767) {
+                width: 100%;
+            }
+
+            .faq-item {
+                float: left;
+                width: 100%;
+                margin-bottom: 30px;
+                color: #000;
+                background-color: #fafafa;
+                padding-left: 40px;
+                padding-right: 40px;
+                border-radius: 4px;
+
+                .question {
+                    float: left;
+                    width: 100%;
+                    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                    font-size: 16px;
+                    line-height: 24px;
+                    font-weight: 700;
+                    padding-top: 30px;
+                    padding-bottom: 30px;
+                    color: #000;
+                    background-color: #fafafa;
+                    position: relative;
+                    padding-right: 50px;
+                    cursor: pointer;
+                }
+
+                .answer {
+                    border-top: 1px solid #e1e1e1;
+                    float: left;
+                    width: 100%;
+                    position: relative;
+                    padding-right: 50px;
+                    padding-top: 30px;
+                    font-size: 14px;
+                    line-height: 22px;
+                    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                    color: #000;
+                    display: none;
+
+                    p {
+                        font-size: 14px;
+                        line-height: 22px;
+                        color: #000;
+                    }
+                }
+            }
+        }
+    }
+}
