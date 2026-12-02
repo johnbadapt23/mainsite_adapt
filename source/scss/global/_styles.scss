@@ -3906,12 +3906,21 @@ input.hs-input {
 			z-index: 1;
 			background-size: 35px 10px;
 			background-repeat: no-repeat;
-			top: 36px;
+			// 2026-12-02: was a fixed `top: 36px`, which only lined up with the
+			// submit button's centre as long as div.actions had exactly the
+			// padding this stylesheet expects. HubSpot forms can carry their
+			// own per-form custom CSS (set in the HubSpot form editor, not in
+			// this repo) that adds extra padding around .actions -- confirmed
+			// live on the Request Research & Advisory Guide form, which has
+			// ~17px/18px of top/bottom padding this theme never declares here.
+			// That pushed the button down without moving this fixed-position
+			// arrow, so label and icon drifted out of alignment. Centering
+			// against div.actions' own box (which always wraps the button
+			// tightly) keeps the arrow aligned with the button regardless of
+			// whatever padding a given form ends up with.
+			top: 50%;
+			transform: translateY(-50%);
 			right: 40px;
-
-			@media (max-width:480px) {
-				top: 32px;
-			}
 		}
 
 		&:hover {
