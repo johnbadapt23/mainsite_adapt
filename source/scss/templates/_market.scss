@@ -183,6 +183,35 @@ section.market-form {
     }
 }
 
+// BUGFIX 2026-12-02: section.market-form's HubSpot form (.hsfc-Button /
+// .hsfc-TextInput) renders with HubSpot's bare defaults -- a small black,
+// square-ish button -- because, unlike the HubSpot form embedded on
+// customer-stories/ (section.partner-form), this form was never given
+// matching custom CSS. That partner-form styling isn't in this repo at all
+// (it's an inline <style> HubSpot injects per-form from that form's own
+// style settings), so it's copied here rather than edited at the source.
+// Values below are copied verbatim from the live customer-stories page's
+// injected .hsfc-Button rule (including its hover/disabled states) so the
+// two forms' buttons match exactly.
+section.market-form .hsfc-Button {
+    background: #e2574c;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+}
+section.market-form .hsfc-Button:hover:not([disabled]) {
+    background: #cc4a40;
+}
+section.market-form .hsfc-Button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 section.market-testimonial {
     padding: 130px 0;
 
