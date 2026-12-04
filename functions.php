@@ -2194,13 +2194,29 @@ function adapt_csp_header() {
     //     (distinct from forms.hsforms.com, which was already allowed
     //     nowhere in frame-src either, and is also added here since any
     //     non-AP1-region form embed would hit the same gap).
+
+    // SECURITY 2026-12-04 (CSP fix): live-checked on the Private Event
+    // Partnership page's HubSpot popup form and found a real, browser-
+    // confirmed CSP violation: "Framing 'https://js-ap1.hsforms.net/'
+    // violates ... frame-src". HubSpot's newer form-embed architecture
+    // (the <div class="hs-form-frame"> + embed/{portalId}.js pattern, as
+    // opposed to the classic .hs-form widget) renders the form inside an
+    // <iframe src="https://js-ap1.hsforms.net/ui-forms-embed-components-app/
+    // frame.html">, which frame-src must explicitly allow -- script-src
+    // doesn't need the same addition because 'strict-dynamic' already lets
+    // the nonced <script src="https://js-ap1.hsforms.net/forms/embed/...">
+    // tag (and anything it dynamically loads) through; strict-dynamic has no
+    // equivalent carve-out for frame-src, so the iframe needs its own entry.
+    // Confirmed via direct network inspection (performance.getEntriesByType)
+    // that this iframe is the only js-ap1.hsforms.net resource not already
+    // covered.
     $csp = "default-src 'self'; "
         . "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'strict-dynamic' 'nonce-" . adapt_csp_nonce() . "' https://cdnjs.cloudflare.com https://unpkg.com https://js.hsforms.net https://js.hs-scripts.com https://www.googletagmanager.com https://formcrafts.com; "
         . "style-src 'self' 'unsafe-inline'; "
         . "img-src 'self' data: https:; "
         . "font-src 'self' data: https://fonts.gstatic.com; "
         . "media-src 'self' https://player.vimeo.com https://*.vimeocdn.com; "
-        . "frame-src 'self' https://player.vimeo.com https://vimeo.com https://formcrafts.com https://app.formcrafts.com https://www.googletagmanager.com https://forms-ap1.hsforms.com https://forms.hsforms.com; "
+        . "frame-src 'self' https://player.vimeo.com https://vimeo.com https://formcrafts.com https://app.formcrafts.com https://www.googletagmanager.com https://forms-ap1.hsforms.com https://forms.hsforms.com https://js-ap1.hsforms.net; "
         . "connect-src 'self' https://js.hsforms.net https://forms.hsforms.com https://forms-ap1.hsforms.com https://formcrafts.com https://static.hsappstatic.net https://www.google.com https://stats.g.doubleclick.net https://ad.doubleclick.net https://analytics.google.com https://www.google-analytics.com https://px.ads.linkedin.com https://pixel-config.reddit.com https://alb.reddit.com https://*.clarity.ms https://content.hotjar.io https://vc.hotjar.io https://metrics.hotjar.io wss://ws.hotjar.com https://api-ap1.hubapi.com https://cta-ap1.hubspot.com https://forms-ap1.hscollectedforms.net;";
     header( "Content-Security-Policy: {$csp}" );
 }
